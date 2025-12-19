@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="actions">
+  <button id="run-imports" type="button">Run Imports</button>
+  <button id="setup-zillow" type="button">Setup Zillow Searches</button>
+  <span id="import-result"></span>
+</section>
+
+<section class="new-lead">
+  <h2>Add Manual Lead</h2>
+  <form method="post" action="/leads">
+    <div class="grid">
+      <label>Address <input name="address" required></label>
+      <label>City <input name="city"></label>
+      <label>State <input name="state"></label>
+      <label>Zip <input name="zip_code"></label>
+      <label>Phone <input name="phone"></label>
+      <label>Email <input name="email"></label>
+      <label>Source <input name="source" value="manual"></label>
+    </div>
+    <label>Notes <textarea name="notes"></textarea></label>
+    <button type="submit">Save Lead</button>
+  </form>
+</section>
+
+<section class="leads">
+  <h2>Leads</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Address</th>
+        <th>City</th>
+        <th>State</th>
+        <th>Phone</th>
+        <th>Email</th>
+        <th>Stage</th>
+        <th>Source</th>
+        <th>FSBO?</th>
+        <th>Added</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for lead in leads %}
+      <tr>
+        <td>{{ lead.address }}</td>
+        <td>{{ lead.city or "" }}</td>
+        <td>{{ lead.state or "" }}</td>
+        <td>{{ lead.phone or "" }}</td>
+        <td>{{ lead.email or "" }}</td>
+        <td>{{ lead.stage }}</td>
+        <td>{{ lead.source }}</td>
+        <td>{{ "Yes" if lead.is_fsbo else "No" }}</td>
+        <td>{{ lead.created_at.strftime("%Y-%m-%d") }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const btn = document.getElementById("run-imports");
+  const result = document.getElementById("import-result");
+  btn?.addEventListener("click", async () => {
+    result.textContent = "Running...";
+    try {
+      const resp = await fetch("/import", { method: "POST" });
+      const data = await resp.json();
+      result.textContent = JSON.stringify(data);
+    } catch (err) {
+      result.textContent = "Failed: " + err;
+    }
+  });
+
+  const setupBtn = document.getElementById("setup-zillow");
+  const zillowList = document.createElement('div');
+  zillowList.id = 'zillow-list';
+  zillowList.style.marginLeft = '8px';
+  setupBtn?.insertAdjacentElement('afterend', zillowList);
+
+  // chip-editor container
+  const editor = document.createElement('div');
+  editor.id = 'zillow-editor';
+  editor.style.display = 'none';
+  editor.innerHTML = `
+    <div style="margin-top:8px; display:flex; gap:8px; align-items:flex-start">
+      <div id="zillow-chips" style="flex:1; min-height:36px; display:flex; gap:6px; flex-wrap:wrap; align-items:center"></div>
+      <div style="min-width:220px;">
+        <input id="zillow-input" placeholder="Add ZIP and press Enter" style="width:100%; padding:6px" />
+        <div style="margin-top:6px; display:flex; gap:6px;">
+          <button id="zillow-save">Save</button>
+          <button id="zillow-cancel">Cancel</button>
+        </div>
+      </div>
+    </div>
+  `;
+  setupBtn?.insertAdjacentElement('afterend', editor);
+
+  async function refreshZips() {
+    try {
+      const resp = await fetch('/zillow-searches');
+      const payload = await resp.json();
+      const arr = payload.zipcodes || [];
+      zillowList.innerHTML = '';
+      if (!arr.length) {
+        zillowList.textContent = '(no ZIPs configured)';
+      } else {
+        arr.forEach(z => {
+          const pill = makeChip(z);
+          zillowList.appendChild(pill);
+        });
+      }
+    } catch (err) {
+      zillowList.textContent = 'Failed to load ZIPs';
+    }
+  }
+
+  setupBtn?.addEventListener('click', async () => {
+    await refreshZips();
+    const resp = await fetch('/zillow-searches');
+    const payload = await resp.json();
+    const arr = payload.zipcodes || [];
+    // populate chips
+    const chips = document.getElementById('zillow-chips');
+    chips.innerHTML = '';
+    arr.forEach(z => chips.appendChild(makeChip(z)));
+    document.getElementById('zillow-input').value = '';
+    editor.style.display = 'block';
+    document.getElementById('zillow-input').focus();
+  });
+
+  function makeChip(z) {
+    const item = document.createElement('span');
+    item.className = 'chip';
+    item.style.display = 'inline-flex';
+    item.style.alignItems = 'center';
+    item.style.gap = '6px';
+    item.style.marginRight = '6px';
+    item.style.padding = '6px 8px';
+    item.style.border = '1px solid #ccc';
+    item.style.borderRadius = '16px';
+    item.style.background = '#f8f8f8';
+    const txt = document.createElement('span');
+    txt.textContent = z;
+    const del = document.createElement('button');
+    del.textContent = '✕';
+    del.title = 'Remove ZIP';
+    del.style.cursor = 'pointer';
+    del.style.border = 'none';
+    del.style.background = 'transparent';
+    del.style.fontSize = '12px';
+    del.addEventListener('click', (e) => {
+      // remove chip from editor
+      item.remove();
+    });
+    item.appendChild(txt);
+    item.appendChild(del);
+    return item;
+  }
+
+  // input behavior: add chip on Enter or comma
+  const inputEl = () => document.getElementById('zillow-input');
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      const el = inputEl();
+      if (!el) return;
+      e.preventDefault();
+      addInputValueAsChip();
+    }
+  });
+
+  function addInputValueAsChip() {
+    const el = inputEl();
+    if (!el) return;
+    const v = el.value.trim();
+    if (!v) return;
+    const parts = v.split(/[ ,]+/).map(s => s.trim()).filter(Boolean);
+    const chips = document.getElementById('zillow-chips');
+    parts.forEach(p => {
+      if (!/^\d{5}(?:-\d{4})?$/.test(p)) {
+        alert('Invalid ZIP: ' + p);
+        return;
+      }
+      // avoid duplicates
+      const exists = Array.from(chips.children).some(c => c.firstChild.textContent === p);
+      if (!exists) {
+        chips.appendChild(makeChip(p));
+        scheduleAutoSave();
+      }
+    });
+    el.value = '';
+    el.focus();
+  }
+  // autosave: debounce saves when adding/removing chips
+  let autoSaveTimer = null;
+  function scheduleAutoSave(delay = 600) {
+    if (autoSaveTimer) clearTimeout(autoSaveTimer);
+    autoSaveTimer = setTimeout(() => {
+      autoSaveTimer = null;
+      doAutoSave();
+    }, delay);
+  }
+
+  async function doAutoSave() {
+    const chips = document.getElementById('zillow-chips');
+    const parts = Array.from(chips.children).map(c => c.firstChild.textContent.trim()).filter(Boolean);
+    try {
+      const r = await fetch('/zillow-searches', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ zipcodes: parts }) });
+      if (!r.ok) {
+        const err = await r.json().catch(()=>({}));
+        showToast('Failed to save: ' + (err.detail || r.statusText), true);
+        return;
+      }
+      const out = await r.json();
+      showToast('Saved ' + (out.saved || parts.length) + ' ZIP(s)');
+      refreshZips();
+    } catch (err) {
+      showToast('Failed to save ZIPs', true);
+    }
+  }
+
+  document.getElementById('zillow-save')?.addEventListener('click', async () => {
+    try { const el = inputEl(); if (el && el.value && el.value.trim()) addInputValueAsChip(); } catch(e) {}
+    // trigger immediate save
+    if (autoSaveTimer) clearTimeout(autoSaveTimer);
+    await doAutoSave();
+    editor.style.display = 'none';
+  });
+
+  document.getElementById('zillow-cancel')?.addEventListener('click', () => {
+    editor.style.display = 'none';
+  });
+
+  // toast UI
+  function showToast(msg, isError = false, timeout = 3000) {
+    let t = document.getElementById('fsbo-toast');
+    if (!t) {
+      t = document.createElement('div');
+      t.id = 'fsbo-toast';
+      t.style.position = 'fixed';
+      t.style.right = '20px';
+      t.style.bottom = '20px';
+      t.style.padding = '10px 14px';
+      t.style.borderRadius = '8px';
+      t.style.boxShadow = '0 2px 8px rgba(0,0,0,0.15)';
+      t.style.zIndex = 9999;
+      document.body.appendChild(t);
+    }
+    t.textContent = msg;
+    t.style.background = isError ? '#ffdddd' : '#222';
+    t.style.color = isError ? '#900' : '#fff';
+    t.style.opacity = '1';
+    if (t._hideTimer) clearTimeout(t._hideTimer);
+    t._hideTimer = setTimeout(() => { t.style.opacity = '0'; }, timeout);
+  }
+
+  // initial load
+  refreshZips();
+</script>
+{% endblock %}

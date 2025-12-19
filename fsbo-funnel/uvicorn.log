@@ -1,0 +1,121 @@
+INFO:     Will watch for changes in these directories: ['/Users/lisafaw/Downloads/VS Code Projects/FSBO Prospects/fsbo-funnel']
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [12985] using WatchFiles
+/Users/lisafaw/Library/Python/3.9/lib/python/site-packages/pydantic/_internal/_config.py:383: UserWarning: Valid config keys have changed in V2:
+* 'orm_mode' has been renamed to 'from_attributes'
+  warnings.warn(message, UserWarning)
+INFO:     Started server process [12988]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     127.0.0.1:54743 - "GET /zillow-searches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54745 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54745 - "GET /zillow-searches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54745 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54745 - "GET /zillow-searches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54770 - "POST /import HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54770 - "GET /zillow-searches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54770 - "GET /zillow-searches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54770 - "GET /zillow-searches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54770 - "GET /zillow-searches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54774 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54774 - "GET /zillow-searches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54803 - "GET /zillow-searches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54803 - "GET /zillow-searches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54803 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54803 - "GET /static/styles.css HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:54803 - "GET /zillow-searches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54803 - "GET /zillow-searches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54803 - "GET /zillow-searches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54803 - "POST /zillow-searches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54803 - "GET /zillow-searches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54803 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54803 - "GET /zillow-searches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54803 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54803 - "GET /zillow-searches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54803 - "POST /import HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54803 - "GET /zillow-searches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54803 - "GET /zillow-searches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54839 - "GET /zillow-searches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54846 - "GET / HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54846 - "GET /static/styles.css HTTP/1.1" 304 Not Modified
+INFO:     127.0.0.1:54846 - "GET /zillow-searches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54872 - "GET /zillow-searches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54872 - "GET /zillow-searches HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54935 - "POST /import HTTP/1.1" 200 OK
+WARNING:  WatchFiles detected changes in 'backend/app/zillow_scraper.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [12988]
+/Users/lisafaw/Library/Python/3.9/lib/python/site-packages/pydantic/_internal/_config.py:383: UserWarning: Valid config keys have changed in V2:
+* 'orm_mode' has been renamed to 'from_attributes'
+  warnings.warn(message, UserWarning)
+INFO:     Started server process [13602]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'backend/app/zillow_scraper.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [13602]
+/Users/lisafaw/Library/Python/3.9/lib/python/site-packages/pydantic/_internal/_config.py:383: UserWarning: Valid config keys have changed in V2:
+* 'orm_mode' has been renamed to 'from_attributes'
+  warnings.warn(message, UserWarning)
+INFO:     Started server process [13621]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'backend/app/zillow_scraper.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [13621]
+/Users/lisafaw/Library/Python/3.9/lib/python/site-packages/pydantic/_internal/_config.py:383: UserWarning: Valid config keys have changed in V2:
+* 'orm_mode' has been renamed to 'from_attributes'
+  warnings.warn(message, UserWarning)
+INFO:     Started server process [13651]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'backend/app/zillow_scraper.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [13651]
+/Users/lisafaw/Library/Python/3.9/lib/python/site-packages/pydantic/_internal/_config.py:383: UserWarning: Valid config keys have changed in V2:
+* 'orm_mode' has been renamed to 'from_attributes'
+  warnings.warn(message, UserWarning)
+INFO:     Started server process [13659]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'backend/app/zillow_scraper.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [13659]
+/Users/lisafaw/Library/Python/3.9/lib/python/site-packages/pydantic/_internal/_config.py:383: UserWarning: Valid config keys have changed in V2:
+* 'orm_mode' has been renamed to 'from_attributes'
+  warnings.warn(message, UserWarning)
+INFO:     Started server process [13665]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'backend/app/importer.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [13665]
+/Users/lisafaw/Library/Python/3.9/lib/python/site-packages/pydantic/_internal/_config.py:383: UserWarning: Valid config keys have changed in V2:
+* 'orm_mode' has been renamed to 'from_attributes'
+  warnings.warn(message, UserWarning)
+INFO:     Started server process [13671]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'backend/app/importer.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [13671]
+/Users/lisafaw/Library/Python/3.9/lib/python/site-packages/pydantic/_internal/_config.py:383: UserWarning: Valid config keys have changed in V2:
+* 'orm_mode' has been renamed to 'from_attributes'
+  warnings.warn(message, UserWarning)
+INFO:     Started server process [13696]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.

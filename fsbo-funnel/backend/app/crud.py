@@ -34,3 +34,51 @@ def list_leads(db: Session, source: Optional[str] = None) -> List[models.Lead]:
     if source:
         q = q.filter(models.Lead.source == source)
     return q.all()
+
+
+def list_postcard_templates(db: Session) -> List[models.PostcardTemplate]:
+    return (
+        db.query(models.PostcardTemplate)
+        .order_by(models.PostcardTemplate.updated_at.desc())
+        .all()
+    )
+
+
+def get_postcard_template(db: Session, template_id: int) -> Optional[models.PostcardTemplate]:
+    return (
+        db.query(models.PostcardTemplate)
+        .filter(models.PostcardTemplate.id == template_id)
+        .one_or_none()
+    )
+
+
+def upsert_postcard_template(
+    db: Session, template_in: schemas.PostcardTemplatePayload
+) -> models.PostcardTemplate:
+    data = template_in.dict()
+    template_id = data.pop("id", None)
+    template = None
+
+    if template_id:
+        template = (
+            db.query(models.PostcardTemplate)
+            .filter(models.PostcardTemplate.id == template_id)
+            .one_or_none()
+        )
+    if not template:
+        template = (
+            db.query(models.PostcardTemplate)
+            .filter(models.PostcardTemplate.name == template_in.name)
+            .one_or_none()
+        )
+
+    if template:
+        for field, value in data.items():
+            setattr(template, field, value)
+    else:
+        template = models.PostcardTemplate(**data)
+        db.add(template)
+
+    db.commit()
+    db.refresh(template)
+    return template

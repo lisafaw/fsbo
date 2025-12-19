@@ -15,7 +15,7 @@ FastAPI tool to ingest daily expired MLS listings and FSBO sources (Zillow or ot
    - `FSBO_EXTRA_URLS` — comma-separated additional FSBO feeds
 3. Start the app:
    ```bash
-   make dev
+   make dev 
    ```
    Visit http://localhost:8000 to view/import leads.
 

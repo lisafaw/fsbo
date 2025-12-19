@@ -1,0 +1,341 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="postcard-hero">
+  <div>
+    <p class="eyebrow">FSBO outreach</p>
+    <h2>Create and store postcard templates you can reuse anytime.</h2>
+    <p class="subhead">Save polished layouts with your colors, offer, and contact info. Load a saved template, tweak the copy, and send without rebuilding from scratch.</p>
+    <div class="pill-actions">
+      <a class="pill" href="/">← Back to leads</a>
+      <button id="new-template" type="button" class="pill pill-primary">New blank template</button>
+    </div>
+  </div>
+  <div class="hero-meta">
+    <div>
+      <p class="label">Saved templates</p>
+      <p class="value" id="template-count">{{ templates|length }}</p>
+    </div>
+    <div>
+      <p class="label">Instant preview</p>
+      <p class="value">Live</p>
+    </div>
+  </div>
+</section>
+
+<section class="postcard-grid">
+  <div class="panel">
+    <div class="panel-header">
+      <div>
+        <p class="eyebrow">Designer</p>
+        <h3>Postcard details</h3>
+      </div>
+      <button id="save-template" type="button">Save template</button>
+    </div>
+    <form id="postcard-form" class="form-grid">
+      <div class="field">
+        <label for="name">Template name</label>
+        <input id="name" name="name" placeholder="FSBO friendly, 6x9" required>
+      </div>
+      <div class="field">
+        <label for="headline">Headline</label>
+        <input id="headline" name="headline" placeholder="Thinking of selling your home?">
+      </div>
+      <div class="field">
+        <label for="offer">Offer badge</label>
+        <input id="offer" name="offer" placeholder="Free pricing review within 24 hours">
+      </div>
+      <div class="field">
+        <label for="call_to_action">Call to action</label>
+        <input id="call_to_action" name="call_to_action" placeholder="Call or text me to see what your place could sell for this month.">
+      </div>
+      <div class="field wide">
+        <label for="message">Body copy</label>
+        <textarea id="message" name="message" rows="4" placeholder="Short pitch that speaks to FSBO owners..."></textarea>
+      </div>
+      <div class="field">
+        <label for="contact_name">Contact name</label>
+        <input id="contact_name" name="contact_name" placeholder="Your name">
+      </div>
+      <div class="field">
+        <label for="contact_title">Role/title</label>
+        <input id="contact_title" name="contact_title" placeholder="Local broker, FSBO specialist">
+      </div>
+      <div class="field">
+        <label for="phone">Phone</label>
+        <input id="phone" name="phone" placeholder="(555) 123-4567">
+      </div>
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" placeholder="you@example.com">
+      </div>
+      <div class="field">
+        <label for="website">Website</label>
+        <input id="website" name="website" placeholder="www.yoursite.com">
+      </div>
+      <div class="field">
+        <label for="background_color">Background</label>
+        <input id="background_color" name="background_color" type="color" value="#fef8ee">
+      </div>
+      <div class="field">
+        <label for="accent_color">Accent</label>
+        <input id="accent_color" name="accent_color" type="color" value="#2563eb">
+      </div>
+      <div class="field">
+        <label for="text_color">Text</label>
+        <input id="text_color" name="text_color" type="color" value="#0f172a">
+      </div>
+    </form>
+  </div>
+
+  <div class="panel preview-panel">
+    <div class="panel-header">
+      <div>
+        <p class="eyebrow">Preview</p>
+        <h3>Front + back</h3>
+      </div>
+      <span class="pill ghost">Live</span>
+    </div>
+    <div class="postcard-preview">
+      <div class="postcard-face" id="preview-front">
+        <div class="badge" id="preview-offer"></div>
+        <div class="headline" id="preview-headline"></div>
+        <div class="body" id="preview-message"></div>
+        <div class="cta" id="preview-cta"></div>
+        <div class="contact">
+          <div class="contact-name" id="preview-name"></div>
+          <div class="contact-title" id="preview-title"></div>
+          <div class="contact-meta">
+            <span id="preview-phone"></span>
+            <span id="preview-email"></span>
+            <span id="preview-website"></span>
+          </div>
+        </div>
+      </div>
+      <div class="postcard-face back">
+        <div class="stamp">FSBO</div>
+        <div class="back-body">
+          <p class="eyebrow">Personal note</p>
+          <p id="preview-backcopy"></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-header">
+    <div>
+      <p class="eyebrow">Library</p>
+      <h3>Saved templates</h3>
+      <p class="subhead small">Load one, adjust the copy/colors, and save again to version it.</p>
+    </div>
+  </div>
+  <div id="template-list" class="template-list">
+    {% if not templates %}
+      <p class="muted">No templates yet. Start with the form above and hit Save template.</p>
+    {% endif %}
+  </div>
+</section>
+
+<script id="template-data" type="application/json">{{ templates|tojson }}</script>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const defaults = {
+    name: 'FSBO friendly 6x9',
+    headline: 'Thinking of selling your home?',
+    message: 'I help FSBO owners sell faster with pre-qualified buyers and a hands-on marketing plan. If you want to see how much your home could sell for this month, I can run a quick pricing review—no listing agreement required.',
+    offer: 'Free pricing review within 24 hours',
+    call_to_action: 'Call or text me. I can walk you through pricing, staging, and marketing in one quick visit.',
+    contact_name: 'Your name',
+    contact_title: 'Local broker, FSBO specialist',
+    phone: '(555) 123-4567',
+    email: 'you@example.com',
+    website: 'www.yoursite.com',
+    background_color: '#fef8ee',
+    accent_color: '#2563eb',
+    text_color: '#0f172a',
+  };
+
+  const savedTemplates = (() => {
+    const el = document.getElementById('template-data');
+    if (!el) return [];
+    try { return JSON.parse(el.textContent || '[]'); } catch { return []; }
+  })();
+
+  let currentTemplateId = null;
+
+  const form = document.getElementById('postcard-form');
+  const preview = {
+    offer: document.getElementById('preview-offer'),
+    headline: document.getElementById('preview-headline'),
+    message: document.getElementById('preview-message'),
+    cta: document.getElementById('preview-cta'),
+    name: document.getElementById('preview-name'),
+    title: document.getElementById('preview-title'),
+    phone: document.getElementById('preview-phone'),
+    email: document.getElementById('preview-email'),
+    website: document.getElementById('preview-website'),
+    backcopy: document.getElementById('preview-backcopy'),
+    frontCard: document.getElementById('preview-front'),
+  };
+
+  function fillForm(data = {}) {
+    const merged = { ...defaults, ...data };
+    for (const [key, value] of Object.entries(merged)) {
+      const field = form.querySelector(`[name="${key}"]`);
+      if (field) field.value = value ?? '';
+    }
+    currentTemplateId = data.id ?? null;
+    updatePreview();
+  }
+
+  function readForm() {
+    const data = {};
+    new FormData(form).forEach((value, key) => { data[key] = value; });
+    return { ...data, id: currentTemplateId };
+  }
+
+  function updatePreview() {
+    const data = readForm();
+    const textColor = data.text_color || defaults.text_color;
+    const accent = data.accent_color || defaults.accent_color;
+    const bg = data.background_color || defaults.background_color;
+
+    preview.offer.textContent = data.offer || '';
+    preview.offer.style.background = accent;
+    preview.offer.style.color = '#fff';
+
+    preview.headline.textContent = data.headline || '';
+    preview.headline.style.color = textColor;
+
+    preview.message.textContent = data.message || '';
+    preview.message.style.color = textColor;
+
+    preview.cta.textContent = data.call_to_action || '';
+    preview.cta.style.color = textColor;
+
+    preview.name.textContent = data.contact_name || '';
+    preview.title.textContent = data.contact_title || '';
+    preview.phone.textContent = data.phone || '';
+    preview.email.textContent = data.email || '';
+    preview.website.textContent = data.website || '';
+    preview.backcopy.textContent = data.message || '';
+
+    preview.frontCard.style.background = bg;
+    preview.frontCard.style.borderColor = accent;
+    preview.frontCard.style.setProperty('--accent-color', accent);
+  }
+
+  function renderTemplates() {
+    const list = document.getElementById('template-list');
+    const count = document.getElementById('template-count');
+    list.innerHTML = '';
+    if (count) count.textContent = savedTemplates.length;
+    if (!savedTemplates.length) {
+      list.innerHTML = '<p class="muted">No templates yet. Start with the form above and hit Save template.</p>';
+      return;
+    }
+    savedTemplates.forEach((tpl) => {
+      const card = document.createElement('div');
+      card.className = 'template-card';
+      card.innerHTML = `
+        <div>
+          <p class="label">${tpl.updated_at ? formatDate(tpl.updated_at) : 'Saved template'}</p>
+          <h4>${tpl.name}</h4>
+          <p class="muted">${tpl.headline || ''}</p>
+        </div>
+        <div class="template-actions">
+          <button type="button" data-id="${tpl.id}" class="load-btn">Load</button>
+        </div>
+      `;
+      list.appendChild(card);
+    });
+  }
+
+  function formatDate(val) {
+    try {
+      const d = new Date(val);
+      return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ' • ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+    } catch (e) {
+      return val;
+    }
+  }
+
+  async function saveTemplate() {
+    const payload = readForm();
+    if (!payload.name) {
+      alert('Please enter a template name.');
+      return;
+    }
+    try {
+      const resp = await fetch('/api/postcards', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!resp.ok) throw new Error(await resp.text());
+      const data = await resp.json();
+      const idx = savedTemplates.findIndex((t) => t.id === data.id);
+      if (idx >= 0) savedTemplates[idx] = data;
+      else savedTemplates.unshift(data);
+      currentTemplateId = data.id;
+      renderTemplates();
+      toast('Template saved');
+    } catch (err) {
+      toast('Failed to save template', true);
+      console.error(err);
+    }
+  }
+
+  async function loadTemplate(id) {
+    try {
+      const resp = await fetch(`/api/postcards/${id}`);
+      if (!resp.ok) throw new Error('Not found');
+      const data = await resp.json();
+      fillForm(data);
+      toast('Template loaded');
+    } catch (err) {
+      toast('Could not load template', true);
+    }
+  }
+
+  function toast(msg, isError = false) {
+    let el = document.getElementById('postcard-toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'postcard-toast';
+      el.className = 'toast';
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.style.background = isError ? '#fee2e2' : '#0f172a';
+    el.style.color = isError ? '#b91c1c' : '#fff';
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 2500);
+  }
+
+  form?.addEventListener('input', updatePreview);
+
+  document.getElementById('save-template')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    saveTemplate();
+  });
+
+  document.getElementById('new-template')?.addEventListener('click', () => {
+    currentTemplateId = null;
+    fillForm(defaults);
+    toast('Blank template ready');
+  });
+
+  document.getElementById('template-list')?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.load-btn');
+    if (btn?.dataset.id) loadTemplate(btn.dataset.id);
+  });
+
+  // init
+  renderTemplates();
+  fillForm(savedTemplates[0] || defaults);
+</script>
+{% endblock %}

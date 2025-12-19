@@ -100,3 +100,30 @@ def delete_zillow_search(zip_code: str):
 @app.get("/api/leads")
 def api_leads(db: Session = Depends(get_db)):
     return crud.list_leads(db)
+
+
+@app.get("/postcards")
+def postcard_page(request: Request, db: Session = Depends(get_db)):
+    saved_templates = crud.list_postcard_templates(db)
+    return templates.TemplateResponse(
+        "postcards.html", {"request": request, "templates": saved_templates}
+    )
+
+
+@app.get("/api/postcards", response_model=List[schemas.PostcardTemplate])
+def api_postcards(db: Session = Depends(get_db)):
+    return crud.list_postcard_templates(db)
+
+
+@app.get("/api/postcards/{template_id}", response_model=schemas.PostcardTemplate)
+def api_postcard(template_id: int, db: Session = Depends(get_db)):
+    template = crud.get_postcard_template(db, template_id)
+    if not template:
+        raise HTTPException(status_code=404, detail="Template not found")
+    return template
+
+
+@app.post("/api/postcards", response_model=schemas.PostcardTemplate)
+def save_postcard(template: schemas.PostcardTemplatePayload, db: Session = Depends(get_db)):
+    saved = crud.upsert_postcard_template(db, template)
+    return saved

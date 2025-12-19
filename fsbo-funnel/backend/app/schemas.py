@@ -30,3 +30,35 @@ class Lead(LeadBase):
 
     class Config:
         orm_mode = True
+
+
+class PostcardTemplateBase(BaseModel):
+    name: str
+    headline: str = "Thinking of selling your home?"
+    message: str = (
+        "I help FSBO owners sell faster with pre-qualified buyers and a hands-on marketing plan."
+    )
+    offer: Optional[str] = "Free pricing review within 24 hours"
+    call_to_action: Optional[str] = "Call or text me to see what your place could sell for this month."
+    contact_name: Optional[str] = None
+    contact_title: Optional[str] = None
+    phone: Optional[str] = None
+    email: Optional[str] = None
+    website: Optional[str] = None
+    background_color: str = "#fef8ee"
+    accent_color: str = "#2563eb"
+    text_color: str = "#0f172a"
+
+
+class PostcardTemplatePayload(PostcardTemplateBase):
+    id: Optional[int] = None
+
+
+class PostcardTemplate(PostcardTemplateBase):
+    id: int
+    created_at: datetime
+    updated_at: datetime
+    last_used_at: Optional[datetime] = None
+
+    class Config:
+        orm_mode = True
